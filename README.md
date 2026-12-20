@@ -14,8 +14,8 @@ Browser ──► Node.js (login, API, website) ──► Rust (combat, AI, move
                         └──────────► PostgreSQL ◄──────┘
 ```
 
-> **The FlyFF / Titanium MMO game files are NOT included in this repository** (they belong to third parties and are very large).
-> You must have them yourself and put them in the right folders — step 4 explains **exactly** where.
+> The large FlyFF resource pack is linked as a separate Git submodule at `original/`; it is not copied into this repository.
+> Clone with `--recurse-submodules` to download it. The optional installed Windows client is not included.
 
 ---
 
@@ -66,6 +66,7 @@ You do **not** need to know how to program. Every command below can be copied an
 | `admin/` | the admin panel |
 | `htdocs/` | the website (Next.js) |
 | `tools/` | command-line tools (create accounts, load test, build maps…) |
+| `original/` | **Git submodule** for the public `Denwo22/Flyff-Server` resource pack (large; fetched separately) |
 | `database/flyffweb-limpo.dump` | the clean, empty database (full structure + the website shop items) |
 | `data/` | server settings (rates), map edits saved by the editor, quests, events, panel messages |
 | `docs/` | technical documentation (architecture, protocol) |
@@ -76,8 +77,7 @@ You do **not** need to know how to program. Every command below can be copied an
 
 | Folder | What it is | Required? | Where it comes from |
 |---|---|---|---|
-| **`Original/Resource/`** | The **Resource** folder of **Titanium MMO**: item and monster tables (`propItem.txt`, `propMover.txt`, `defineItem.h`…), the maps (`World/WdMadrigal`…) and the 3D models | **YES — nothing opens without it** | Titanium MMO |
-| **`Original/Client/`** | The **installed client** of **Titanium MMO** (`Neuz.exe`, `Data/`, `World/`…): models, textures, icons, sounds | **YES** | Titanium MMO |
+| `Original/Client/` | Optional installed Windows client (`Neuz.exe`, `Data/`, `World/`…) | No for the browser game | Titanium MMO |
 | `data/res-extra/Data/` | Complementary interface icons, cursors and themes (`Cursors/`, `Icon/`, `Theme/`) | Recommended: without it some icons, cursors or windows may appear blank | data pack that comes with the forum thread |
 | `htdocs/.env.local` | Passwords and keys for the website | **YES — you create it in step 6** | you |
 | `node_modules/`, `dist/`, `htdocs/.next/`, `game-server/target/`, `data/mappack/` | Generated automatically (installation, compiling the game, the website and the Rust engine, the map pack) | Do nothing | generated for you |
@@ -125,35 +125,30 @@ Each one must print a version number (Node must start with `v24`). If one says "
 
 ### 4.1 Download the project
 ```bash
-git clone https://github.com/marciobremer/FlyffWeb.git C:\Projeto_Atools
+git clone --recurse-submodules https://github.com/pokemon-gcta/game.git C:\Projeto_Atools
 cd C:\Projeto_Atools
 ```
-(You can use another folder; just avoid paths with accents or spaces.)
+(The resource submodule is a large download. If you already cloned without it, run `git submodule update --init --recursive`.)
 
-### 4.2 Put Titanium MMO in the `Original` folder (required)
-Create the folder `C:\Projeto_Atools\Original` and copy **two folders** from Titanium MMO into it:
+### 4.2 Resource files
+The resource pack is checked out into `original\` by Git. The game reads its server data from `original\Resource\` and uses the same folder for browser models and textures. Check that these files exist:
 
 ```
 C:\Projeto_Atools\
-└── Original\
-    ├── Resource\     ← the "Resource" folder of Titanium MMO
-    └── Client\       ← the installed client of Titanium MMO
+└── original\
+    └── Resource\
 ```
-
-To check it is right, these files and folders **must exist**:
 
 | Path | What it should contain |
 |---|---|
-| `Original\Resource\propItem.txt` and `Spec_Item.txt` | item table |
-| `Original\Resource\propMover.txt` | monster table |
-| `Original\Resource\propSkill.txt` and `propSkillAdd.csv` | skills |
-| `Original\Resource\defineItem.h`, `mdlObj.inc`, `mdlDyna.inc`, `character.inc` | definitions and models |
-| `Original\Resource\World\WdMadrigal\WdMadrigal.wld` | the Madrigal map (with 900 `.lnd` files next to it) |
-| `Original\Resource\Data\Model\` | 3D models |
-| `Original\Client\Neuz.exe` and `Original\Client\Data\Model\` | the installed client |
+| `original\Resource\propItem.txt` and `Spec_Item.txt` | item table |
+| `original\Resource\propMover.txt` | monster table |
+| `original\Resource\propSkill.txt` and `propSkillAdd.csv` | skills |
+| `original\Resource\defineItem.h`, `mdlObj.inc`, `mdlDyna.inc`, `character.inc` | definitions and models |
+| `original\Resource\World\WdMadrigal\WdMadrigal.wld` | the Madrigal map (with `.lnd` files next to it) |
+| `original\Resource\Model\` | 3D models |
 
-> Folder names matter: `Original` with `Resource` and `Client` directly inside — no extra levels.
-> (If you prefer to keep the game files elsewhere, you can point to them with the `FLYFF_RESOURCE` and `FLYFF_CLIENT` variables; see section 12.)
+> The submodule points to the public `Denwo22/Flyff-Server` repository. If you use your own resource files, set `FLYFF_RESOURCE` and `FLYFF_CLIENT` as described in section 12.
 
 ### 4.3 Interface add-ons (recommended)
 Copy the **`Data`** folder from the pack that comes with the forum thread into **`data\res-extra\`**, so that you end up with `C:\Projeto_Atools\data\res-extra\Data\` containing the `Cursors`, `Icon` and `Theme` subfolders.

@@ -1,4 +1,5 @@
 import { query } from '../common/db/index';
+import { ANNOUNCE_MAX } from '../common/config';
 import { BAG_MAX, BAG_SLOTS, notifyInventory, type Inventory } from '../character/inventory';
 import { acceptsElement, isCashEquip, maxPiercing, maxUpgrade } from '../../shared/upgrade';
 
@@ -31,6 +32,8 @@ export interface GmContext {
   reply(text: string): void;
   /** abre o painel de GM no cliente de quem digitou */
   openPanel(): void;
+  /** anuncia no mundo para todos os jogadores online e devolve quantos receberam */
+  announce(text: string, loops: number): number;
   /** invoca `n` monstros (id ou símbolo MI_…) perto de quem digitou; devolve a resposta */
   summonMob?(what: string, n: number, at?: [number, number]): string;
   /** apaga os monstros invocados do mapa de quem digitou */
@@ -80,6 +83,7 @@ export const ELEMENT_NAMES = ['', 'Fire', 'Water', 'Electric', 'Wind', 'Earth'];
 
 const HELP = [
   '//gm   opens the GM panel',
+  '//sys <message>   announce a message to everyone online',
   '//goto <character>   go to the character · //summon <character>   bring the character to you',
   '//tp <x> <z> [y]   go to the coordinate · //point [name]   list / go to a point marked in the editor · //map [name]   list the maps / go to one (e.g. //map azria)',
   '//set-level [character] <level>   change the level (1–' + MAX_LEVEL + ')',
@@ -151,6 +155,16 @@ export async function runGmCommand(ctx: GmContext, text: string): Promise<void> 
   if (name === 'help' || !name) { for (const l of HELP) ctx.reply(l); return; }
 
   if (name === 'gm' || name === 'panel') { ctx.openPanel(); return; }
+
+  if (name === 'sys') {
+    const message = args.join(' ').trim();
+    if (!message) { ctx.reply('Usage: //sys <message>'); return; }
+    if (message.length > ANNOUNCE_MAX) { ctx.reply(`Message must be at most ${ANNOUNCE_MAX} characters.`); return; }
+    const sent = ctx.announce(message, 1);
+    ctx.reply(`System announcement sent to ${sent} player${sent === 1 ? '' : 's'}.`);
+    log(`sys "${message}"`);
+    return;
+  }
 
   if (name === 'goto' || name === 'summon') {
     const nick = args[0];

@@ -394,6 +394,11 @@ export function attachRealtime(http: Server, opts: RealtimeOptions = {}) {
     const data = JSON.stringify(msg), actor = actorOf(msg);
     for (const c of conns) if (c !== except && c.player && (!w || c.player.w === w) && c.ws.readyState === WebSocket.OPEN && seesActor(c, actor)) { c.ws.send(data); counters.msgOut++; }
   };
+  const announceWorld = (text: string, loops: number) => {
+    const recipients = [...conns].filter((c) => c.player && c.ws.readyState === WebSocket.OPEN).length;
+    broadcast({ t: 'announce', text, loops });
+    return recipients;
+  };
 
   /** para o próprio `c` (se `self`) e quem vê o jogador dele (visual, nível, classe, morte…) */
   const toWatchers = (c: Conn | null | undefined, msg: unknown, self = true) => {
@@ -2407,7 +2412,7 @@ export function attachRealtime(http: Server, opts: RealtimeOptions = {}) {
   }
   const baseOf = (wr: WorldRuntime) => wr.base ?? wr.name;
   const events = new EventScheduler({
-    announce: (text, loops) => { broadcast({ t: 'announce', text, loops }); },
+    announce: announceWorld,
     summon: (s) => {
       const wr = worldNamed(s.world ?? MAIN);
       if (!wr?.mobs) return `summon: mapa "${s.world ?? MAIN}" indisponível`;
@@ -3005,6 +3010,7 @@ export function attachRealtime(http: Server, opts: RealtimeOptions = {}) {
           const reply = (t: string) => send(ws, { t: 'chat', id: 0, name: '', text: t });
           runGmCommand({
             accountId: c.accountId, self: { id: me.id, name: me.name, level: me.level, p: [...me.p] }, inventory, reply,
+            announce: announceWorld,
             online: (name) => { for (const o of conns) if (o.player && o.player.name.toLowerCase() === name.toLowerCase()) return { id: o.player.id, name: o.player.name, level: o.player.level, p: [...o.player.p] }; return null; },
             // o painel abre já com a lista de mapas para onde o GM pode ir (o mesmo que o //map aceita: nome ou número)
             openPanel: () => send(ws, { t: 'gmOpen', maps: [...worlds.values()].filter((w) => !w.name.includes('#')).map((w) => ({ name: w.base ?? w.name, id: w.id })) }),
@@ -3597,10 +3603,7 @@ export function attachRealtime(http: Server, opts: RealtimeOptions = {}) {
     }),
     shutdown,
     /** anúncio do painel admin para todos no mundo (letreiro no meio da tela); devolve para quantos foi */
-    announce(text: string, loops: number) {
-      broadcast({ t: 'announce', text, loops });
-      return [...conns].filter((c) => c.player).length;
-    },
+    announce: announceWorld,
     /** derruba as conexões de uma conta (kick/ban pelo painel); devolve quantas fechou */
     kickAccount(accountId: number, reason: string) {
       let n = 0;

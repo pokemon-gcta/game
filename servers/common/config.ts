@@ -19,7 +19,8 @@ export const DIST = path.join(ROOT, 'dist');
  * `Resource/Data`); FLYFF_CLIENT troca. E `data/res-extra`: arquivos do projeto que o cliente usa e a versão instalada não
  * tem (imagens de interface, cursores), no mesmo layout de `/res`.
  */
-export const CLIENT_DIR = path.resolve(ROOT, process.env.FLYFF_CLIENT ?? 'original/Client');
+const DEFAULT_CLIENT_DIR = fs.existsSync(path.join(ROOT, 'original', 'Client')) ? 'original/Client' : 'original/Resource';
+export const CLIENT_DIR = path.resolve(ROOT, process.env.FLYFF_CLIENT ?? DEFAULT_CLIENT_DIR);
 export const EXTRA_DIR = path.join(ROOT, 'data', 'res-extra');
 /** onde `/res/*` procura, na ordem (servers/common/resources.ts) */
 export const RES_ROOTS = [{ dir: RES_DIR }, { dir: CLIENT_DIR, strip: true }, { dir: EXTRA_DIR }];

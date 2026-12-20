@@ -18,15 +18,40 @@ const IMAGE_TYPES: Record<string, string> = { '.cur': 'image/x-icon', '.bmp': 'i
 /** hash curto (FNV-1a) do caminho real: o mesmo nome pedido pode vir de pastas diferentes */
 const hash = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h; };
 
+const dirNames = new Map<string, { mtime: number; entries: Map<string, string> }>();
+function resolveWithin(root: string, rel: string): string | null {
+  const base = path.resolve(root), target = path.resolve(base, '.' + path.sep + rel);
+  if (target !== base && !target.startsWith(base + path.sep)) return null;
+  let current = base;
+  for (const part of path.relative(base, target).split(path.sep).filter(Boolean)) {
+    let name = part;
+    if (!fs.existsSync(path.join(current, name))) {
+      try {
+        const mtime = fs.statSync(current).mtimeMs;
+        let cached = dirNames.get(current);
+        if (!cached || cached.mtime !== mtime) {
+          const entries = new Map<string, string>();
+          for (const entry of fs.readdirSync(current)) if (!entries.has(entry.toLowerCase())) entries.set(entry.toLowerCase(), entry);
+          cached = { mtime, entries };
+          dirNames.set(current, cached);
+        }
+        name = cached.entries.get(part.toLowerCase()) ?? '';
+      } catch { return null; }
+      if (!name) return null;
+    }
+    current = path.join(current, name);
+  }
+  return current;
+}
+
 /** caminho real de um arquivo de `/res` (ex.: `Data/Item/itm_x.dds`) nas pastas `roots`, ou null */
 export function resolveRes(roots: ResRoot[], rel: string): string | null {
   const clean = rel.replace(/\\/g, '/').replace(/^\/+/, '');
   for (const r of roots) {
     if (!fs.existsSync(r.dir)) continue;
-    const dir = path.resolve(r.dir);
     for (const v of r.strip && /^data\//i.test(clean) ? [clean.slice(5), clean] : [clean]) {
-      const p = path.resolve(dir, '.' + path.sep + v);
-      if ((p === dir || p.startsWith(dir + path.sep)) && fs.existsSync(p) && fs.statSync(p).isFile()) return p;
+      const p = resolveWithin(r.dir, v);
+      if (p && fs.existsSync(p) && fs.statSync(p).isFile()) return p;
     }
   }
   return null;
@@ -43,8 +68,8 @@ export function resourceMiddleware(roots: ResRoot[]) {
       const variants = [clean];
       if (r.strip && /^data\//i.test(clean)) variants.unshift(clean.slice(5));
       for (const v of variants) {
-        const p = path.resolve(r.dir, '.' + path.sep + v);
-        if (p === r.dir || p.startsWith(r.dir + path.sep)) out.push(p);
+        const p = resolveWithin(r.dir, v);
+        if (p) out.push(p);
       }
     }
     return out;

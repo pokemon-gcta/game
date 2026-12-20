@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import assert from 'node:assert/strict';
+import { resolveRes } from '../servers/common/resources';
 import { parseWld } from '../shared/formats/wld';
 import { parseLnd } from '../shared/formats/lnd';
 import { parseDyo } from '../shared/formats/dyo';
@@ -16,6 +18,17 @@ const CLIENT = path.resolve(import.meta.dirname, '..', process.env.FLYFF_CLIENT 
 const data = (rel: string) => (fs.existsSync(path.join(RES, 'Data', rel)) ? path.join(RES, 'Data', rel) : path.join(CLIENT, rel));
 const ab = (p: string) => { const b = fs.readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 const W = path.join(RES, 'World/WdMadrigal');
+
+{
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flyff-res-'));
+  try {
+    const model = path.join(root, 'Model', 'mvr_male.chr');
+    fs.mkdirSync(path.dirname(model), { recursive: true });
+    fs.writeFileSync(model, '');
+    assert.equal(resolveRes([{ dir: root, strip: true }], 'Data/Model/Mvr_male.chr'), model);
+    assert.equal(resolveRes([{ dir: root }], '../outside'), null);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
 
 // qualquer byte não lido em um .lnd (console.warn) é falha
 const warn = console.warn; let warned = 0; console.warn = (...a) => { warned++; warn(...a); };
