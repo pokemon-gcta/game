@@ -15,6 +15,14 @@ export interface ResRoot { dir: string; strip?: boolean }
 
 const IMAGE_TYPES: Record<string, string> = { '.cur': 'image/x-icon', '.bmp': 'image/bmp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
 
+const resourcePaths = (clean: string, strip: boolean) => {
+  const paths = strip && /^data\//i.test(clean) ? [clean.slice(5), clean] : [clean];
+  return paths.flatMap((rel) => {
+    const mid = rel.replace(/^(model|world)\/texture(?=\/|$)/i, (_match, folder: string) => `${folder}/TextureMid`);
+    return mid === rel ? [rel] : [rel, mid];
+  });
+};
+
 /** hash curto (FNV-1a) do caminho real: o mesmo nome pedido pode vir de pastas diferentes */
 const hash = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h; };
 
@@ -49,7 +57,7 @@ export function resolveRes(roots: ResRoot[], rel: string): string | null {
   const clean = rel.replace(/\\/g, '/').replace(/^\/+/, '');
   for (const r of roots) {
     if (!fs.existsSync(r.dir)) continue;
-    for (const v of r.strip && /^data\//i.test(clean) ? [clean.slice(5), clean] : [clean]) {
+    for (const v of resourcePaths(clean, !!r.strip)) {
       const p = resolveWithin(r.dir, v);
       if (p && fs.existsSync(p) && fs.statSync(p).isFile()) return p;
     }
@@ -65,9 +73,7 @@ export function resourceMiddleware(roots: ResRoot[]) {
     let clean: string;
     try { clean = decodeURIComponent(rel).replace(/\\/g, '/').replace(/^\/+/, ''); } catch { return out; }
     for (const r of list) {
-      const variants = [clean];
-      if (r.strip && /^data\//i.test(clean)) variants.unshift(clean.slice(5));
-      for (const v of variants) {
+      for (const v of resourcePaths(clean, r.strip)) {
         const p = resolveWithin(r.dir, v);
         if (p) out.push(p);
       }

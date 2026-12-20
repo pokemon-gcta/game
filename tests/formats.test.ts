@@ -14,7 +14,8 @@ import { CollisionWorld } from '../shared/collision';
 
 const RES = path.resolve(import.meta.dirname, '..', process.env.FLYFF_RESOURCE ?? 'original/Resource');
 /** `Data/X` do layout antigo: nas versões novas fica no cliente desempacotado (`Client/X`), como o /res do servidor procura */
-const CLIENT = path.resolve(import.meta.dirname, '..', process.env.FLYFF_CLIENT ?? 'original/Client');
+const DEFAULT_CLIENT = fs.existsSync(path.join(import.meta.dirname, '..', 'original', 'Client')) ? 'original/Client' : 'original/Resource';
+const CLIENT = path.resolve(import.meta.dirname, '..', process.env.FLYFF_CLIENT ?? DEFAULT_CLIENT);
 const data = (rel: string) => (fs.existsSync(path.join(RES, 'Data', rel)) ? path.join(RES, 'Data', rel) : path.join(CLIENT, rel));
 const ab = (p: string) => { const b = fs.readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 const W = path.join(RES, 'World/WdMadrigal');
@@ -26,6 +27,14 @@ const W = path.join(RES, 'World/WdMadrigal');
     fs.mkdirSync(path.dirname(model), { recursive: true });
     fs.writeFileSync(model, '');
     assert.equal(resolveRes([{ dir: root, strip: true }], 'Data/Model/Mvr_male.chr'), model);
+    const modelTexture = path.join(root, 'Model', 'TextureMid', 'body.dds');
+    const terrainTexture = path.join(root, 'World', 'TextureMid', 'ground.dds');
+    fs.mkdirSync(path.dirname(modelTexture), { recursive: true });
+    fs.mkdirSync(path.dirname(terrainTexture), { recursive: true });
+    fs.writeFileSync(modelTexture, '');
+    fs.writeFileSync(terrainTexture, '');
+    assert.equal(resolveRes([{ dir: root, strip: true }], 'Data/Model/Texture/body.dds'), modelTexture);
+    assert.equal(resolveRes([{ dir: root }], 'World/Texture/ground.dds'), terrainTexture);
     assert.equal(resolveRes([{ dir: root }], '../outside'), null);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
