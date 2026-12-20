@@ -417,7 +417,10 @@ export async function runGmCommand(ctx: GmContext, text: string): Promise<void> 
     if (e && !acceptsElement(def.parts, def.kind2)) { ctx.reply(`${def.name} does not accept an element.`); return; }
     if (u > maxUpgrade(def.parts, def.kind2)) { ctx.reply(maxUpgrade(def.parts, def.kind2) ? `${def.name} goes up to +${maxUpgrade(def.parts, def.kind2)} at most.` : `${def.name} does not accept enchant.`); return; }
     if (r && def.kind1 !== 1) { ctx.reply('Rarity only applies to weapons.'); return; }
-    if (r >= inv.catalog.rarity.length) { ctx.reply(`Rarity goes from 0 to ${inv.catalog.rarity.length - 1}.`); return; }
+    if (r > 0 && r >= inv.catalog.rarity.length) {
+      ctx.reply(inv.catalog.rarity.length ? `Rarity goes from 0 to ${inv.catalog.rarity.length - 1}.` : 'Weapon rarity data is unavailable on this server.');
+      return;
+    }
     if (p > maxPiercing(def.parts, def.kind2)) { ctx.reply(maxPiercing(def.parts, def.kind2) ? `${def.name} opens at most ${maxPiercing(def.parts, def.kind2)} sockets.` : 'Only the suit opens piercing sockets.'); return; }
     try { left = await inv.add(t.id, def.id, count, { u, e, el, p, r }); } catch (err) { ctx.reply((err as Error).message); return; }
     const extra = `${u ? ` +${u}` : ''}${e ? ` (${ELEMENT_NAMES[e]} +${el})` : ''}${p ? ` [${p} socket${p > 1 ? 's' : ''}]` : ''}${r ? ` <${inv.catalog.rarity[r].name}>` : ''}`;
