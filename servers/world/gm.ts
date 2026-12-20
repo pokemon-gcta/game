@@ -1,7 +1,8 @@
 import { query } from '../common/db/index';
 import { ANNOUNCE_MAX } from '../common/config';
-import { BAG_MAX, BAG_SLOTS, notifyInventory, type Inventory } from '../character/inventory';
+import { BAG, BAG_MAX, BAG_SLOTS, notifyInventory, type Inventory } from '../character/inventory';
 import { acceptsElement, isCashEquip, maxPiercing, maxUpgrade } from '../../shared/upgrade';
+import { isAwakeable } from './awakening';
 
 /**
  * Comandos de GM digitados no chat, começando com `//` (nunca vão para o chat dos outros).
@@ -84,6 +85,7 @@ export const ELEMENT_NAMES = ['', 'Fire', 'Water', 'Electric', 'Wind', 'Earth'];
 const HELP = [
   '//gm   opens the GM panel',
   '//sys <message>   announce a message to everyone online',
+  '//awake <str|sta|dex|int> <value1> <value2> <value3>   set three lines on the first bag item (e.g. //awake str 300 300 300)',
   '//goto <character>   go to the character · //summon <character>   bring the character to you',
   '//tp <x> <z> [y]   go to the coordinate · //point [name]   list / go to a point marked in the editor · //map [name]   list the maps / go to one (e.g. //map azria)',
   '//set-level [character] <level>   change the level (1–' + MAX_LEVEL + ')',
@@ -163,6 +165,46 @@ export async function runGmCommand(ctx: GmContext, text: string): Promise<void> 
     const sent = ctx.announce(message, 1);
     ctx.reply(`System announcement sent to ${sent} player${sent === 1 ? '' : 's'}.`);
     log(`sys "${message}"`);
+    return;
+  }
+
+  if (name === 'awake') {
+    const inv = ctx.inventory;
+    if (!inv) { ctx.reply('Inventory unavailable on this server.'); return; }
+    const stat = (args[0] ?? '').toUpperCase();
+    const dst = ['STR', 'STA', 'DEX', 'INT'].includes(stat) ? inv.catalog.defines.get(`DST_${stat}`) : undefined;
+    if (dst === undefined || args.length !== 4) {
+      ctx.reply('Usage: //awake <str|sta|dex|int> <value1> <value2> <value3>  (sets the first bag item; values 1–10000)');
+      return;
+    }
+    const values = args.slice(1).map(Number);
+    if (args.slice(1).some((v) => !/^\d+$/.test(v)) || values.some((v) => !Number.isSafeInteger(v) || v < 1 || v > 10_000)) {
+      ctx.reply('Awakening values must be whole numbers from 1 to 10000.');
+      return;
+    }
+    type AwakeResult = { error: string } | { item: string; slot: number };
+    let result: AwakeResult;
+    try {
+      result = await inv.edit<AwakeResult>(ctx.self.id, (x) => {
+        const it = x.state.items.filter((i) => i.c === BAG).sort((a, b) => a.s - b.s)[0];
+        if (!it) return { error: 'Your bag is empty.' };
+        const def = inv.catalog.byId.get(it.id);
+        if (!def || !isAwakeable(def)) return { error: `First bag item (${def?.name ?? it.id}) cannot be awakened. Move an eligible weapon, suit, shield, glove, boot or hat to the first bag slot.` };
+        it.a = values.flatMap((v) => [dst, v]);
+        x.touch(BAG, it.s);
+        return { item: def.name, slot: it.s };
+      });
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      console.error(`GM ${ctx.self.name}: awake failed`, message);
+      ctx.reply(`Could not set awakening: ${message}`);
+      return;
+    }
+    if ('error' in result) { ctx.reply(result.error); return; }
+    inv.onLocalChange?.(ctx.self.id);
+    const lines = values.map((v) => `${stat} +${v}`).join(', ');
+    log(`awake slot ${result.slot} ${lines}`);
+    ctx.reply(`${result.item} in bag slot ${result.slot + 1} awakened: ${lines}. Any previous awakening was replaced.`);
     return;
   }
 

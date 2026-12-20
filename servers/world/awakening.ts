@@ -30,6 +30,10 @@ const EXT: Record<number, string[]> = {
 
 export type AwakeKind = 'awake' | 'bless';
 
+export function isAwakeable(d: ItemDef): boolean {
+  return d.parts >= 0 && (d.kind1 === 1 || d.kind1 === 2) && AWAKE_PARTS.has(d.parts);
+}
+
 export class Awakening {
   private tables: Record<AwakeKind, Table | null> = { awake: null, bless: null };
   private scrolls = new Map<number, 'awake' | 'cancel' | 'bless'>();
@@ -71,7 +75,7 @@ export class Awakening {
   /** que tipo de despertar o item aceita (null = nenhum) */
   kindOf(d: ItemDef): AwakeKind | null {
     if (d.parts < 0 || (d.kind1 !== 1 && d.kind1 !== 2)) return null;
-    if (AWAKE_PARTS.has(d.parts)) return 'awake';
+    if (isAwakeable(d)) return 'awake';
     if (BLESS_PARTS.has(d.parts)) return 'bless';
     return null;
   }
