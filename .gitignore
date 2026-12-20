@@ -1,0 +1,74 @@
+# dependências e builds (recriados por npm install / npm run build)
+node_modules/
+dist/
+htdocs/.next/
+htdocs/.next-*/
+htdocs/out/
+*.tsbuildinfo
+
+# segredos — NUNCA versionar (modelos em .env.example e htdocs/.env.example)
+.env
+.env.*
+!.env.example
+htdocs/.env
+htdocs/.env.*
+!htdocs/.env.example
+*.pem
+
+# arquivos do FlyFF original (vários GB, com direitos autorais) — ficam só no computador / backup local
+Original/
+original/
+Original_testar/
+data/res-extra/Data/
+
+# backups locais (contêm contas de jogadores) e restos antigos
+backups/
+_backup_antes_fase1/
+*.bak
+
+# configuração local do Claude Code / logs / lixo
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
+*.log
+&1
+.DS_Store
+Thumbs.db
+
+# contas de teste locais
+*.local.json
+
+# arquivos compactados (ex.: Original/data para o Google Drive)
+*.rar
+*.zip
+*.7z
+
+# graphify
+graphify-out/cache/
+
+# conexão do banco salva pelo painel admin (Database → Conexão)
+data/database.json
+
+# resultados do teste de carga (painel admin → Teste de carga), desta máquina
+data/loadtests/
+
+# pacote do mapa gerado por tools/export-mappack.ts
+data/mappack/
+
+# link com o game-server em Rust (segredo e pid desta maquina)
+data/rust-link.secret
+data/rust.pid
+data/bench/
+
+# Cruma: JDK, decompilado e jar (terceiros, so local)
+tools/cruma/jdk/
+tools/cruma/bin/
+tools/cruma/src-decompiled/
+tools/cruma/out/
+tools/cruma/cls/
+tools/cruma/agent/out/
+tools/cruma/agent/test/out/
+tools/cruma/agent/*.jar
+tools/cruma/agent/manifest.txt
+tools/cruma/decomp.log

@@ -1,0 +1,7 @@
+.db { display: flex; flex-direction: column; gap: 6px; padding: 8px; font: 12px Tahoma, sans-serif; color: #222; background: #f4f0e8; }
+.db-note { margin: 0; color: #555; font-size: 11px; }
+.db-grid { --cols: 6; flex: 1; }
+.db-grid .inv-slot.special { border-color: #d8873a; }
+.db-count { margin-right: auto; align-self: center; color: #555; font-weight: 700; }
+.db-row { display: flex; gap: 6px; justify-content: flex-end; }
+.db-row .gm-btn:disabled { opacity: .5; cursor: default; }

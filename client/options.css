@@ -1,0 +1,47 @@
+/* janela Option (client/options.ts) */
+/* aba Rendering: lista suspensa, lista de cursores e subtítulo */
+.op-sel-lbl { margin: 8px 0 4px; font-weight: 700; color: #1f6fb0; font-size: 13px; }
+.op-sel { width: 100%; padding: 3px 4px; border: 1px solid #b8b8b8; border-radius: 2px; background: #fff; color: #222; font: 12px Tahoma, Verdana, sans-serif; }
+.op-curlist { height: 108px; overflow: auto; border: 1px solid #b8b8b8; background: #fff; }
+.op-cur { display: flex; align-items: center; gap: 8px; width: 100%; padding: 1px 8px; border: 0; background: transparent; color: #222; font: 12px Tahoma, sans-serif; text-align: left; cursor: pointer; }
+.op-cur:hover { background: #eef3ff; }
+.op-cur.on { color: #1f6fd9; }
+.op-cur img { image-rendering: pixelated; }
+.op-sub { margin-top: 10px; }
+.op-pair { display: flex; gap: 22px; margin: 2px 0 2px 4px; }
+.op-radio.off, .op-row.off { color: #999; cursor: not-allowed; }
+.op-row.off input { opacity: .5; }
+.chat-time { color: #8fa6d8; }
+/* Window Effects > Translucency */
+body.translucent .gwnd.moving { opacity: .55; }
+/* Hide NPC Chat Bubbles */
+body.hide-npc-bubbles .chat-bubble.npc { display: none; }
+/* fonte da interface escolhida na aba Rendering */
+body.custom-font *:not(canvas):not(svg):not(kbd) { font-family: var(--game-font) !important; }
+/* Hide Chatbox / Round Buff Icons */
+body.hide-chatbox #chatWnd { display: none !important; }
+body.round-buffs .buff { border-radius: 50% !important; overflow: hidden; }
+/* opção "Window opacity" (aba Custom) */
+.gwnd { opacity: var(--wnd-alpha, 1); }
+/* opção "Show NPC Name" desligada: some o nome de NPCs e monstros */
+body.hide-npc-names .npc-label.npc, body.hide-npc-names .npc-label.mob, body.hide-npc-names .npc-label.boss { display: none; }
+.op { color-scheme: light; display: flex; flex-direction: column; padding: 8px 10px 0; background: #f4f0ea; font: 12px Tahoma, Verdana, sans-serif; color: #222; }
+.op-pages { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #d8c4b8; border-radius: 6px; padding: 8px 12px; }
+.op-head { text-align: center; font-weight: 700; color: #1b3a9a; margin: 4px 0 10px; }
+.op-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px 18px; }
+.op-row { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.op-lbl { width: 108px; flex: none; font-weight: 700; color: #1f3f9f; }
+.op-radio { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; cursor: pointer; }
+.op-radio input { accent-color: #d9692a; }
+.op-row input[type=range] { flex: 1; min-width: 80px; accent-color: #d9692a; }
+.op-check { display: flex; align-items: center; gap: 6px; min-height: 25px; cursor: pointer; }
+.op-check input { accent-color: #d9692a; }
+.op-check.off { color: #999; cursor: not-allowed; }
+.op-one { max-width: 430px; margin: 0 auto; }
+.op-note { margin: 12px 0 0; color: #666; font-size: 11px; }
+.op-keys { display: grid; grid-template-columns: 220px 1fr; gap: 3px 12px; }
+.op-keys b { color: #1f3f9f; }
+.op-tabs { display: flex; margin: 8px 0 0; border: 1px solid #5a6aa0; border-radius: 4px 4px 0 0; overflow: hidden; background: linear-gradient(#8fa6d8, #5a72b0); }
+.op-tabs button { flex: 1; padding: 4px 0; border: 0; border-right: 1px solid #4d64a0; background: transparent; color: #eef3ff; font: 12px Tahoma, sans-serif; cursor: pointer; }
+.op-tabs button:last-child { border-right: 0; }
+.op-tabs button.on { background: #fff; color: #222; }

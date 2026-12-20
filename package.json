@@ -1,31 +1,38 @@
 {
-  "name": "pokemon-gba-game",
+  "name": "reaction-mmo",
+  "private": true,
   "version": "0.1.0",
-  "description": "A Game Boy Advance style Pokémon game",
-  "main": "index.js",
+  "type": "module",
   "scripts": {
-    "dev": "webpack serve --mode development",
-    "build": "webpack --mode production",
-    "start": "npm run dev"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/formats.test.ts",
+    "start": "tsx servers/main.ts",
+    "db:migrate": "tsx servers/common/db/migrate.ts",
+    "db:import": "tsx servers/common/db/import-flyff.ts",
+    "db:import-website": "tsx tools/import-website.ts",
+    "l2world": "tsx tools/l2world.ts",
+    "bench": "tsx tools/bench-world.ts",
+    "world": "tsx servers/world/main.ts",
+    "test:persist": "tsx tools/test-persist.ts",
+    "account": "tsx tools/accounts-cli.ts",
+    "admin": "tsx admin/index.ts",
+    "i18n:check": "tsx tools/i18n-check.ts"
   },
-  "keywords": [
-    "pokemon",
-    "gba",
-    "game",
-    "phaser"
-  ],
-  "author": "pokemon-gcta",
-  "license": "MIT",
   "dependencies": {
-    "phaser": "^3.55.2"
+    "fflate": "^0.8.3",
+    "pg": "^8.23.1",
+    "three": "^0.170.0",
+    "ws": "^8.22.0"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.0.0",
-    "webpack": "^5.88.0",
-    "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^4.15.1",
-    "ts-loader": "^9.4.4",
-    "html-webpack-plugin": "^5.5.3"
+    "@types/node": "^22.20.5",
+    "@types/pg": "^8.23.1",
+    "@types/three": "^0.170.0",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.3",
+    "vite": "^6.4.4"
   }
 }

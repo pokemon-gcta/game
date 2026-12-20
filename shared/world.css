@@ -1,0 +1,53 @@
+/* estilos do mundo compartilhados por editor e jogo: nomes acima das cabeças e janela do alvo */
+#labels { position: fixed; inset: 0; pointer-events: none; }
+.npc-label { color: #fff; font: 600 16px system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 2px #000, 0 1px 1px #000; white-space: nowrap; pointer-events: none; }
+/* janela do alvo (imagens do tema do cliente; medidas do WndTargetInfornation02.tga 272×72) */
+#targetWnd { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); width: 272px; height: 72px; background: no-repeat 0 0; pointer-events: none; image-rendering: pixelated; }
+#targetWnd .tw-name { position: absolute; left: 74px; top: 10px; right: 18px; color: #fff; font: 600 15px system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 1px 1px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#targetWnd .tw-debuffs { position: absolute; left: 73px; top: 76px; display: flex; gap: 4px; }
+#targetWnd .tw-debuff { position: relative; width: 32px; height: 32px; background: rgba(0, 0, 0, .55); border: 1px solid #c05a4a; border-radius: 3px; }
+#targetWnd .tw-debuff img { width: 30px; height: 30px; display: block; }
+#targetWnd .tw-debuff span { position: absolute; right: 0; bottom: -1px; font: 700 11px/12px Tahoma, sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+#targetWnd.hostile .tw-name { color: #ffb0a0; }
+#targetWnd .tw-level { position: absolute; left: 6px; top: 6px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; color: #fff; font: 700 16px system-ui, sans-serif; }
+#targetWnd .tw-level img { width: 10px; height: 16px; }
+#targetWnd .tw-bar { position: absolute; left: 73px; top: 35px; width: 175px; height: 11px; }
+#targetWnd .tw-hp { height: 100%; box-sizing: border-box; border-style: solid; border-width: 0 5px; border-image-slice: 0 5 fill; border-image-repeat: stretch; min-width: 10px; }
+/* nome do dono do servidor (Z: preto com contorno claro) e de GM (G) — shared/rank.ts */
+.npc-label.admin { color: #000; text-shadow: 0 0 3px #fff, 0 0 2px #fff, 0 1px 1px #fff; }
+.npc-label.gm { color: #9200ba; }
+/* NPC: azul lavanda (COLOR_NPC 0xFFA0A0FF do original); selecionar não muda a cor — só as setas aparecem */
+.npc-label.npc { color: #a0a0ff; }
+/* monstros e NPCs: fonte menor (os jogadores mantêm a grande) */
+.npc-label.mob, .npc-label.npc, .npc-label.boss { font: 700 11px Tahoma, Verdana, sans-serif; }
+.npc-label.npc { font-size: 12px; }
+/* monstro comum: amarelo claro (0xFFFFFFA0 do original) */
+.npc-label.mob { color: #ffffa0; }
+/* boss: nome vermelho (agressivo — ataca quem passa perto) */
+.npc-label.boss { color: #ff3b30; }
+/* modo de posicionar (painel de GM): cursor desenhado no centro da tela */
+.place-cursor { position: fixed; z-index: 50; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; border: 2px solid #ff5a3c; border-radius: 50%; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+.place-cursor::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #ff5a3c; }
+/* nome da guild acima do nome do jogador */
+.npc-label .guild-tag { display: block; font-size: 16px; font-weight: 600; color: #e0b8ff; text-align: center; text-shadow: 0 0 3px #000, 0 0 2px #000, 0 1px 1px #000; }
+/* mestre da guild: nome da guild dourado */
+.npc-label .guild-tag.master { color: #ffd34d; }
+/* membro da sua party */
+.npc-label.party { color: #4cff6a; }
+/* balão de fala do chat acima do nome (MoverInstance.say) */
+.chat-bubble { max-width: 220px; padding: 3px 8px; border: 1px solid #8a8f99; border-radius: 6px; background: rgb(240 240 236 / .95); color: #222; font: 600 13px system-ui, sans-serif; text-align: center; white-space: normal; overflow-wrap: anywhere; pointer-events: none; box-shadow: 0 1px 3px rgb(0 0 0 / .45); position: relative; }
+.chat-bubble.shout { min-width: 90px; max-width: 250px; padding: 26px 34px 28px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 80' preserveAspectRatio='none'%3E%3Cpolygon points='70.0,2.0 81.4,14.2 101.6,6.4 101.6,20.1 126.0,18.4 114.5,30.6 137.5,35.4 117.3,43.2 133.6,53.5 109.2,55.1 115.1,68.4 92.1,63.6 86.3,76.9 70.0,66.6 53.7,76.9 47.9,63.6 24.9,68.4 30.8,55.1 6.4,53.5 22.7,43.2 2.5,35.4 25.5,30.6 14.0,18.4 38.4,20.1 38.4,6.4 58.6,14.2' fill='%23f6b7a0' stroke='%234a2c2c' stroke-width='1.8' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat center / 100% 100%; box-shadow: none; color: #1e1414; font: 500 13px system-ui, sans-serif; text-align: left; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45)); }
+.chat-bubble.shout::after { display: none; }
+.chat-bubble.emo { padding: 2px 4px; line-height: 0; }
+.chat-bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 0; border-top-color: rgb(240 240 236 / .95); }
+/* seleção do alvo como no FlyFF Universe: 4 setas nos cantos do contorno na tela, com a ponta para dentro, pulsando de leve */
+.sel-arrows { position: fixed; z-index: 3; pointer-events: none; }
+/* setas da seleção: a seta do cursor do jogo (curBase.cur, aponta para cima e para a esquerda) nos 4 cantos, apontando para o alvo; vermelhas quando está atacando */
+.sel-arrows i { position: absolute; width: 32px; height: 32px; background: var(--sel-blue, none) no-repeat 0 0 / 32px 32px; }
+.sel-arrows.hostile i { background-image: var(--sel-red, none); }
+/* a mesma seta do cliente (icon_target.dds) nos 4 cantos, espelhada: n, h, v, hv */
+.sel-arrows .tl { left: -32px; top: -32px; }
+.sel-arrows .tr { right: -32px; top: -32px; transform: scaleX(-1); }
+.sel-arrows .bl { left: -32px; bottom: -32px; transform: scaleY(-1); }
+.sel-arrows .br { right: -32px; bottom: -32px; transform: scale(-1, -1); }
+@keyframes selPulse { to { translate: var(--dx) var(--dy); } }

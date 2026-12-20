@@ -1,0 +1,17 @@
+{
+  "slots": [
+    "O Server esta em fase de desenvolvimento!",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "loop": {
+    "text": "O Server esta em fase de desenvolvimento!",
+    "loops": 1,
+    "every": 5
+  }
+}

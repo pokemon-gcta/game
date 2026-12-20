@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>ReactioN Admin</title>
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <aside id="side">
+    <div class="brand">⚔️ <b>Reactio<span>N</span></b> <em>ADMIN</em></div>
+    <nav>
+      <h6>Operação</h6>
+      <a href="#dashboard" data-view="dashboard">📊 <span>Dashboard</span></a>
+      <a href="#account" data-view="account">👥 <span>Account</span></a>
+      <a href="#world" data-view="world">🌐 <span>World</span></a>
+      <a href="#database" data-view="database">🗄️ <span>Database</span></a>
+      <a href="#loadtest" data-view="loadtest">🧪 <span>Teste de carga</span></a>
+      <h6>Conteúdo</h6>
+      <a href="#zones" data-view="zones">📍 <span>Zones</span></a>
+      <a href="#items" data-view="items">📦 <span>Items</span></a>
+      <a href="#npcs" data-view="npcs">🧑 <span>NPC</span></a>
+      <a href="#quests" data-view="quests">📜 <span>Quests</span></a>
+      <a class="off" title="Em breve">🏰 <span>Guild</span></a>
+      <a class="off" title="Em breve">😈 <span>Mobs</span></a>
+      <h6>Sistemas</h6>
+      <a href="#skills" data-view="skills">⚡ <span>Skills</span></a>
+      <a href="#characters" data-view="characters">🛡️ <span>Characters</span></a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- ================= DASHBOARD ================= -->
+    <section id="view-dashboard" class="view">
+      <header class="top">
+        <div><h1>Dashboard</h1><p>Visão geral em tempo real do servidor do jogo</p></div>
+        <div class="actions">
+          <button class="btn go" id="btnStart">▶ Iniciar</button>
+          <button class="btn stop" id="btnStop">■ Parar</button>
+          <button class="btn" id="btnRestart">⟳ Reiniciar</button>
+          <button class="btn" id="btnBuild" title="npm run build — necessário depois de mudar o código do jogo">🔨 Compilar</button>
+          <button class="btn" id="btnRefresh">↻ Atualizar</button>
+        </div>
+      </header>
+      <p id="dashMsg" class="msg" role="status"></p>
+
+      <div class="cards">
+        <div class="card stat"><h5>Players online</h5><b id="sPlayers">0</b><small>no servidor do jogo</small><i>👤</i></div>
+        <div class="card stat"><h5>Serviços online</h5><div style="display:flex;align-items:baseline;gap:14px"><b id="sServices">0/2</b><span id="sEngine" style="font-size:13px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px;border:1px solid currentColor;display:none"></span></div><small>JOGO · BANCO</small><i>🩺</i></div>
+        <div class="card stat"><h5>Conexões WS</h5><b id="sConns">0</b><small>total desde o boot</small><i>🔌</i></div>
+        <div class="card stat"><h5>Uptime do jogo</h5><b id="sUptime">—</b><small id="sStatus">parado</small><i>⏱️</i></div>
+      </div>
+
+      <div class="card chart">
+        <div class="chead"><h5>Tráfego WebSocket (tempo real)</h5><span id="chartNote" class="dim">aguardando dados…</span></div>
+        <canvas id="chart" height="190" aria-label="Gráfico de mensagens por segundo e jogadores online"></canvas>
+        <div class="legend"><span class="l1">Mensagens/s (entrada + saída)</span><span class="l2">Jogadores online</span></div>
+      </div>
+
+      <div class="cards two">
+        <div class="card svc" id="svcGame">
+          <div class="shead"><span class="dot"></span><h4>Servidor do jogo</h4><span class="port" id="gPort">:8080</span></div>
+          <dl>
+            <dt>Latência</dt><dd id="gLat">—</dd><dt>RAM (RSS)</dt><dd id="gRam">—</dd>
+            <dt>Uptime</dt><dd id="gUp">—</dd><dt>PID</dt><dd id="gPid">—</dd>
+            <dt>Sessões</dt><dd id="gSess">—</dd><dt>Msg/s</dt><dd id="gMsg">—</dd>
+            <dt>Mobs</dt><dd id="gMobs">—</dd>
+          </dl>
+        </div>
+        <div class="card svc" id="svcDb">
+          <div class="shead"><span class="dot"></span><h4>Banco PostgreSQL</h4><span class="port">flyffweb</span></div>
+          <dl>
+            <dt>Latência</dt><dd id="dLat">—</dd><dt>Tamanho</dt><dd id="dSize">—</dd>
+            <dt>Contas</dt><dd id="dAcc">—</dd><dt>Personagens</dt><dd id="dChar">—</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <h5>Jogadores online</h5>
+        <table class="grid"><thead><tr><th>Personagem</th><th>Nível</th><th>Conta</th><th>Posição (x, z)</th></tr></thead><tbody id="onlineRows"><tr><td colspan="4" class="empty">Ninguém online.</td></tr></tbody></table>
+        <div id="onlinePager" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px" hidden>
+          <button type="button" id="onlinePrev" class="btn">‹ Anterior</button><span id="onlinePageInfo" class="dim"></span><button type="button" id="onlineNext" class="btn">Próxima ›</button>
+        </div>
+      </div>
+
+      <div class="card logs">
+        <div class="chead"><h5>Logs</h5><label class="dim"><input type="checkbox" id="logFollow" checked /> acompanhar</label></div>
+        <pre id="logBox" tabindex="0" aria-label="Logs do servidor"></pre>
+      </div>
+    </section>
+
+    <!-- ================= WORLD ================= -->
+    <section id="view-world" class="view" hidden>
+      <header class="top">
+        <div><h1>World</h1><p>Configurações do mundo do jogo</p></div>
+      </header>
+      <p id="worldMsg" class="msg" role="status"></p>
+
+      <form class="card rates" id="ratesForm" autocomplete="off">
+        <h5>⚙️ Taxas do servidor</h5>
+        <p class="dim">Multiplicadores sobre as taxas originais do FlyFF (1 = original, 2 = em dobro, 0.5 = metade). Valem na hora, sem reiniciar o jogo.</p>
+        <div class="row">
+          <label>EXP <input id="rExp" type="number" step="0.1" min="0.1" max="1000" required /></label>
+          <label>Penya <input id="rPenya" type="number" step="0.1" min="0.1" max="1000" required /></label>
+          <label>Drop <input id="rDrop" type="number" step="0.1" min="0.1" max="1000" required /></label>
+          <button class="btn teal" type="submit">Salvar taxas</button>
+        </div>
+        <p class="dim small">Arquivo: <code id="rFile">data/server-rates.json</code> (também dá para editar à mão).</p>
+      </form>
+
+      <form class="card announce" id="announceForm" autocomplete="off">
+        <h5>📢 Mensagem para todos os jogadores</h5>
+        <p class="dim">Aparece no meio da tela de quem está online, correndo da direita para a esquerda.</p>
+        <div class="row">
+          <input id="annText" maxlength="200" placeholder="Ex.: Evento de EXP em dobro começa às 20h!" aria-label="Mensagem para todos os jogadores" required />
+          <label>Passagens <select id="annLoops" aria-label="Quantas vezes a mensagem passa"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+          <button class="btn teal" type="submit">Enviar</button>
+        </div>
+        <div class="ann-preview" aria-hidden="true"><span id="annPreview" draggable="true" title="Arraste para um slot para guardar">Prévia da mensagem</span></div>
+        <p class="dim small"><span id="annCount">0</span>/200 caracteres</p>
+        <div class="ann-loop">
+          <label class="ann-check"><input type="checkbox" id="annLoop" /> Repetir sozinho a cada</label>
+          <select id="annEvery" aria-label="Intervalo do loop"><option value="1">1 min</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option><option value="120">2 horas</option></select>
+          <span id="annLoopState" class="dim small" role="status"></span>
+          <button class="btn" type="button" id="annStop" hidden>Parar loop</button>
+        </div>
+        <h6 class="ann-slots-title">Mensagens guardadas <span class="dim small">— arraste a prévia (ou o texto selecionado) para um slot; clique no slot para usar</span></h6>
+        <div class="ann-slots" id="annSlots"></div>
+      </form>
+    </section>
+
+    <!-- ================= ITEMS ================= -->
+    <section id="view-items" class="view" hidden>
+      <header class="top">
+        <div><h1>Items</h1><p>Todos os itens do servidor: pesquisar, copiar o ID, editar, criar e remover</p></div>
+        <div class="actions">
+          <button class="btn teal" id="itNew">＋ Novo item</button>
+          <button class="btn" id="itApply" title="As mudanças valem no jogo depois de reiniciar o servidor do jogo">⟳ Aplicar no jogo</button>
+        </div>
+      </header>
+      <p id="itMsg" class="msg" role="status"></p>
+
+      <form class="itfilters" id="itFilter" autocomplete="off">
+        <input id="itQ" type="search" placeholder="Buscar por nome, ID ou símbolo (II_…)" aria-label="Buscar item" />
+        <select id="itK1" aria-label="Tipo"><option value="">Todos os tipos</option></select>
+        <select id="itParts" aria-label="Espaço onde equipa"><option value="">Todos os espaços</option></select>
+        <select id="itGrade" aria-label="Raridade"><option value="">Toda raridade</option></select>
+        <select id="itCustom" aria-label="Mostrar"><option value="">Todos</option><option value="any">Só alterados</option><option value="removed">Só removidos</option></select>
+      </form>
+
+      <div class="card">
+        <table class="grid items">
+          <thead><tr><th></th><th>ID</th><th>Nome</th><th>Descrição</th><th>Tipo · espaço</th><th>Nível</th><th></th></tr></thead>
+          <tbody id="itRows"><tr><td colspan="7" class="empty">Carregando…</td></tr></tbody>
+        </table>
+        <div class="pager">
+          <button class="btn" id="itPrev">← Anterior</button>
+          <span id="itInfo">—</span>
+          <select id="itSize" aria-label="Itens por página"><option>25</option><option selected>50</option><option>100</option><option>200</option></select>
+          <button class="btn" id="itNext">Próxima →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ZONES ================= -->
+    <section id="view-zones" class="view" hidden>
+      <header class="top">
+        <div><h1>Zones</h1><p>Teleportes da janela V: ver, editar a posição e criar novos</p></div>
+      </header>
+      <p id="zonesMsg" class="msg" role="status"></p>
+      <div class="card" id="tpCard">
+        <h5>📍 Teleportes (janela V)</h5>
+        <p class="dim">Os destinos da janela Teleporter e o lugar onde o jogador aparece (x, y, z). Mude os números e salve: vale na hora, sem reiniciar. "Restaurar" volta à posição original do jogo. Dica: a ferramenta Pontos do editor e o <code>//pos</code> mostram a posição exata de um lugar.</p>
+        <form class="tp-add" id="tpAdd">
+          <strong>＋ Novo teleporte</strong>
+          <input id="tpName" placeholder="Nome (como aparece no V)" maxlength="40" required />
+          <select id="tpWorld" aria-label="Mapa"></select>
+          <select id="tpType" aria-label="Tipo"><option value="city">Cidade</option><option value="collect">Coleta</option><option value="dungeon">Dungeon</option></select>
+          <input id="tpX" type="number" step="0.01" placeholder="X" required class="tp-num" /><input id="tpY" type="number" step="0.01" placeholder="Y" required class="tp-num" /><input id="tpZ" type="number" step="0.01" placeholder="Z" required class="tp-num" />
+          <input id="tpDesc" placeholder="Descrição (opcional)" maxlength="300" />
+          <button class="btn teal" type="submit">Adicionar</button>
+        </form>
+        <div class="tp-bar"><input id="tpFilter" type="search" placeholder="Filtrar por nome ou mapa…" aria-label="Filtrar teleportes" /><span id="tpCount" class="dim small"></span></div>
+        <div class="tp-wrap"><table class="tp-table"><thead><tr><th>Destino</th><th>Mapa</th><th>X</th><th>Y</th><th>Z</th><th></th></tr></thead><tbody id="tpRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ================= NPC ================= -->
+    <section id="view-npcs" class="view" hidden>
+      <header class="top">
+        <div><h1>NPC</h1><p>Todos os NPCs com ID (characterKey) e nome — o ID é o que vai no campo "ID do NPC" de uma quest</p></div>
+      </header>
+      <p id="npcMsg" class="msg" role="status"></p>
+      <div class="card" id="npcCard">
+        <p class="dim">Escolha "Todos os mapas" para ver onde cada NPC está (mapa e posição, para ir até lá com <code>//tp x z</code>), um mapa só, ou "Todos os NPCs do jogo" para ver os que dá para colocar no mapa pela ferramenta de NPCs do editor. Clique em um ID para copiar.</p>
+        <div class="tp-bar"><select id="npcWorld" aria-label="Mapa"></select><input id="npcQ" type="search" placeholder="Filtrar por ID ou nome…" /><span id="npcCount" class="dim small"></span></div>
+        <div class="tp-wrap" style="max-height:640px"><table class="tp-table"><thead><tr><th>ID</th><th>Nome</th><th>Mapa</th><th>X</th><th>Y</th><th>Z</th><th></th></tr></thead><tbody id="npcRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ================= QUESTS ================= -->
+    <section id="view-quests" class="view" hidden>
+      <header class="top">
+        <div><h1>Quests</h1><p>Quests dos NPCs: o que pedem, quem pode fazer e a recompensa. Valem na hora, sem reiniciar o jogo</p></div>
+        <div class="actions"><button class="btn teal" id="qNew" type="button">＋ Nova quest</button></div>
+      </header>
+      <p id="qMsg" class="msg" role="status"></p>
+
+      <div class="card">
+        <table class="grid">
+          <thead><tr><th>Título</th><th>NPC</th><th>Pede</th><th>Party</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="qRows"><tr><td colspan="6" class="empty">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+
+      <form class="card" id="qForm" autocomplete="off" hidden>
+        <h5 id="qFormTitle">Nova quest</h5>
+        <input type="hidden" id="qOrig" />
+        <div class="qf">
+          <label>Título <input id="qName" maxlength="60" required /></label>
+          <label>ID do NPC <input id="qNpc" list="npcKeys" maxlength="64" required placeholder="ex.: MaFl_Donaris (veja o menu NPC)" /></label>
+          <label>Nível mínimo <input id="qLevel" type="number" min="1" max="999" value="1" /></label>
+        </div>
+        <label class="qwide">Descrição (o que o NPC diz ao oferecer a quest) <textarea id="qOffer" rows="3" maxlength="1500"></textarea></label>
+        <div class="qf">
+          <label>Fala enquanto não terminou <input id="qProgress" maxlength="800" /></label>
+          <label>Fala ao concluir <input id="qDone" maxlength="800" /></label>
+        </div>
+
+        <h6 class="ann-slots-title">Itens que o NPC pede</h6>
+        <div id="qNeed"></div>
+        <button class="btn" type="button" id="qAddNeed">＋ Item</button>
+
+        <h6 class="ann-slots-title">Party</h6>
+        <div class="qf">
+          <label class="ann-check"><input type="checkbox" id="qParty" /> Só pode ser feita em party</label>
+          <label>Mínimo de jogadores <input id="qPartyMin" type="number" min="2" max="8" value="2" /></label>
+          <label class="ann-check"><input type="checkbox" id="qLeader" checked /> Só o líder fala com o NPC e entrega os itens</label>
+        </div>
+
+        <h6 class="ann-slots-title">Onde farmar o item <span class="dim small">— quais monstros largam o item enquanto a quest está em andamento (opcional)</span></h6>
+        <div id="qDrops"></div>
+        <button class="btn" type="button" id="qAddDrop">＋ Monstro que larga o item</button>
+
+        <h6 class="ann-slots-title">Recompensa</h6>
+        <div class="qf">
+          <label>EXP <input id="qExp" type="number" min="0" value="0" /></label>
+          <label>Penya <input id="qPenya" type="number" min="0" value="0" /></label>
+          <label>Teleportar para o mapa <select id="qTpWorld"></select></label>
+          <label>no ponto <input id="qTpPoint" maxlength="40" placeholder="ex.: chegada" /></label>
+          <label>Disparar evento <input id="qEvent" maxlength="40" placeholder="ex.: cw_chefe" /></label>
+        </div>
+        <div class="qf">
+          <label class="ann-check"><input type="checkbox" id="qEnabled" checked /> Quest ativa</label>
+          <label class="ann-check"><input type="checkbox" id="qRepeat" /> Pode refazer</label>
+        </div>
+        <div class="row"><button class="btn teal" type="submit">Salvar quest</button> <button class="btn" type="button" id="qCancel">Cancelar</button></div>
+        <datalist id="itemList"></datalist>
+        <datalist id="npcKeys"></datalist>
+      </form>
+
+    </section>
+
+    <!-- ================= DATABASE ================= -->
+    <section id="view-database" class="view" hidden>
+      <header class="top">
+        <div><h1>Database</h1><p>Conexão com o PostgreSQL, instalar o banco do zero, backup, restaurar e zerar</p></div>
+        <div class="actions"><button class="btn" id="dbRefresh">↻ Atualizar</button></div>
+      </header>
+      <p id="dbMsg" class="msg" role="status"></p>
+
+      <div class="card" id="dbStatusCard">
+        <div class="shead"><span class="dot" id="dbDot"></span><h4 id="dbStatusText">Verificando o banco…</h4></div>
+      </div>
+
+      <div class="dbcols">
+        <!-- 1. conexão -->
+        <form class="card conn" id="dbConnForm" autocomplete="off">
+          <h5>🔌 1. Conexão com o PostgreSQL</h5>
+          <p class="dim">Banco, usuário e senha que o jogo usa. A senha fica no arquivo de senhas do PostgreSQL (pgpass.conf), não no projeto.</p>
+          <div class="fields">
+            <label>Host <input id="cnHost" required /></label>
+            <label>Porta <input id="cnPort" type="number" min="1" max="65535" required /></label>
+            <label class="wide">Nome do banco <input id="cnDb" required /></label>
+            <label class="wide">Usuário do jogo <input id="cnUser" required /></label>
+            <label class="wide">Senha do usuário do jogo <input id="cnPass" type="password" autocomplete="new-password" placeholder="vazio = manter a salva" /></label>
+          </div>
+          <p class="dim small" id="cnInfo"></p>
+          <div class="row"><button class="btn teal" type="submit" id="cnSave">Salvar e testar conexão</button></div>
+        </form>
+
+        <!-- 2. instalar -->
+        <form class="card install" id="dbInstallForm" autocomplete="off">
+          <h5>🧱 2. Instalar banco zerado</h5>
+          <p>Cria o banco <code id="dbName">flyffweb</code> vazio com toda a estrutura (e o usuário <code id="dbUserName">flyffweb_app</code>, se faltar),
+            usando a Conexão ao lado. Se o banco já existe, nada é feito.</p>
+          <p class="dim">Precisa do superusuário do PostgreSQL (o da instalação, normalmente <b>postgres</b>). A senha dele é usada só agora e não fica guardada.</p>
+          <div class="fields">
+            <label class="wide">Superusuário <input id="insAdmin" value="postgres" autocomplete="off" /></label>
+            <label class="wide">Senha do superusuário <input id="insAdminPass" type="password" autocomplete="off" required /></label>
+            <label>Conta de dono (opcional) <input id="insOwner" placeholder="usuário" autocomplete="off" /></label>
+            <label>Senha da conta <input id="insOwnerPass" type="password" autocomplete="new-password" placeholder="mín. 4 caracteres" /></label>
+          </div>
+          <div class="row"><button class="btn teal" type="submit" id="dbInstallBtn">Instalar banco</button></div>
+          <pre id="insLog" hidden></pre>
+        </form>
+
+        <!-- 3. backup e zerar -->
+        <div class="col">
+          <form class="card" id="dbBackupForm" autocomplete="off">
+            <h5>💾 Fazer backup</h5>
+            <p class="dim">Cópia completa (contas, personagens, itens, guilds, site) em <code>data/backups/</code>. Pode fazer com o jogo rodando.</p>
+            <input id="dbLabel" maxlength="40" placeholder="Nome opcional (ex.: antes-do-evento)" aria-label="Nome do backup (opcional)" />
+            <div class="row"><button class="btn teal" type="submit" id="dbBackupBtn">Fazer backup agora</button></div>
+            <p class="dim small" id="dbTools"></p>
+          </form>
+
+          <form class="card danger" id="dbResetForm" autocomplete="off">
+            <h5>⚠️ Zerar o banco</h5>
+            <p>Apaga <b>tudo</b> e deixa o banco vazio, só com a estrutura. Antes, um backup automático é feito (<code>…-antes-de-zerar.dump</code>).</p>
+            <p class="dim small" id="dbInUse"></p>
+            <input id="dbResetConfirm" placeholder="Digite ZERAR para confirmar" aria-label="Digite ZERAR para confirmar" />
+            <div class="row"><button class="btn stop" type="submit" id="dbResetBtn">Zerar banco</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h5>📦 Backups</h5>
+        <table class="grid">
+          <thead><tr><th>Arquivo</th><th>Data</th><th>Tamanho</th><th>Ações</th></tr></thead>
+          <tbody id="dbRows"><tr><td colspan="4" class="empty">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= TESTE DE CARGA ================= -->
+    <section id="view-loadtest" class="view" hidden>
+      <header class="top">
+        <div><h1>Teste de carga</h1><p>Bots entram no jogo como jogadores e medem até quantos o servidor aguenta sem perder desempenho</p></div>
+        <div class="actions">
+          <button class="btn go" id="ltStart">▶ Iniciar teste</button>
+          <button class="btn stop" id="ltStop">■ Parar</button>
+          <button class="btn" id="ltRemove" title="Apaga as contas lt_bot0001… e os personagens delas">🗑 Remover bots</button>
+        </div>
+      </header>
+      <p id="ltMsg" class="msg" role="status"></p>
+
+      <form class="card ltform" id="ltForm" autocomplete="off">
+        <h5>⚙️ Configuração</h5>
+        <div class="ltpresets">
+          <span class="dim small">Atalhos:</span>
+          <button class="btn sm" type="button" data-preset="50,10,60">Rápido · 50 bots</button>
+          <button class="btn sm" type="button" data-preset="300,20,180">Médio · 300 bots</button>
+          <button class="btn sm" type="button" data-preset="1000,25,300">Alvo · 1000 bots</button>
+        </div>
+        <div class="ltfields">
+          <label>Bots <input id="ltCount" type="number" min="1" max="2000" value="100" required /></label>
+          <label>Entrada (bots/s) <input id="ltRamp" type="number" min="1" max="500" value="20" required /></label>
+          <label>Duração (s) <input id="ltDuration" type="number" min="10" max="3600" value="120" required /></label>
+          <label>Comportamento
+            <select id="ltBehavior">
+              <option value="walk" selected>Andando</option>
+              <option value="walk-chat">Andando + chat</option>
+              <option value="idle">Parados</option>
+            </select>
+          </label>
+          <label title="0 = todos no mesmo ponto (pior caso); 150 = mesma área de visão; 1000+ = espalhados pelo mapa">Raio da área (u) <input id="ltSpread" type="number" min="0" max="3000" value="150" required /></label>
+          <label>Centro X <input id="ltX" type="number" min="1" max="15359" value="6976" required /></label>
+          <label>Centro Z <input id="ltZ" type="number" min="1" max="15359" value="3327" required /></label>
+          <label title="Threads do processo dos bots; 0 = metade dos núcleos">Threads <input id="ltWorkers" type="number" min="0" max="32" value="0" required /></label>
+        </div>
+        <p class="dim small">Os bots rodam nesta máquina, num processo separado, e disputam CPU e rede com o servidor. Se o <b>atraso dos bots</b> subir, o limite medido é o desta máquina, não o do servidor.
+          Para um número fiel, rode o jogo em uma máquina e o painel com os bots em outra (ou num servidor com folga de núcleos).
+          Centro padrão: Flaris. Contas usadas: <code>lt_bot0001…</code> (sem senha; não dá para entrar nelas pelo login) — <span id="ltBotAcc">…</span>.</p>
+      </form>
+
+      <div class="cards">
+        <div class="card stat"><h5>Bots no mundo</h5><b id="ltBots">—</b><small id="ltBotsSub">de —</small><i>🤖</i></div>
+        <div class="card stat"><h5>Event loop p99</h5><b id="ltLag">—</b><small id="ltLagSub">limite —</small><i>⏱️</i></div>
+        <div class="card stat"><h5>RTT p95</h5><b id="ltRtt">—</b><small id="ltRttSub">limite —</small><i>📶</i></div>
+        <div class="card stat"><h5>CPU do jogo</h5><b id="ltCpu">—</b><small id="ltCpuSub">—</small><i>🔥</i></div>
+      </div>
+
+      <div class="card ltverdict" id="ltVerdict" hidden></div>
+
+      <div class="cards two">
+        <div class="card chart">
+          <div class="chead"><h5>Bots e tráfego</h5><span id="ltNote1" class="dim">—</span></div>
+          <canvas id="ltChart1" height="190" aria-label="Gráfico de bots no mundo e banda recebida"></canvas>
+          <div class="legend"><span class="l2">Bots no mundo</span><span class="l1">Recebido pelos bots (MB/s)</span></div>
+        </div>
+        <div class="card chart">
+          <div class="chead"><h5>Tempos (ms)</h5><span id="ltNote2" class="dim">—</span></div>
+          <canvas id="ltChart2" height="190" aria-label="Gráfico de atraso do event loop, RTT e intervalo entre atualizações"></canvas>
+          <div class="legend"><span class="la">Event loop p99</span><span class="l1">RTT p95</span><span class="lb">Intervalo dos 'states' p95</span><span class="lr">Limite</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h5>📈 Último segundo</h5>
+        <dl class="ltnow">
+          <dt>Conectados</dt><dd id="ltConn">—</dd><dt>Falhas</dt><dd id="ltFail">—</dd>
+          <dt>Banda p/ bots</dt><dd id="ltRx">—</dd><dt>Msg enviadas (servidor)</dt><dd id="ltSrvOut">—</dd>
+          <dt>RTT p50</dt><dd id="ltRtt50">—</dd><dt>Intervalo 'states' p95</dt><dd id="ltGap">—</dd>
+          <dt>RAM do jogo</dt><dd id="ltRam">—</dd><dt>Atraso dos bots</dt><dd id="ltBotLag">—</dd>
+          <dt>Puxões anti-speedhack</dt><dd id="ltPulls">—</dd><dt>Tempo</dt><dd id="ltTime">—</dd>
+        </dl>
+      </div>
+
+      <div class="card logs">
+        <div class="chead"><h5>Registro do teste</h5></div>
+        <pre id="ltLog" tabindex="0" aria-label="Registro do teste de carga"></pre>
+      </div>
+
+      <div class="card">
+        <h5>🗂️ Testes anteriores</h5>
+        <table class="grid">
+          <thead><tr><th>Data</th><th>Bots</th><th>Cenário</th><th>Aguentou</th><th>Degradou em</th><th>Pior lag / RTT</th><th>CPU / RAM</th><th>Ações</th></tr></thead>
+          <tbody id="ltRows"><tr><td colspan="8" class="empty">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= ACCOUNT ================= -->
+    <section id="view-account" class="view" hidden>
+      <header class="top">
+        <div><h1>Account</h1><p>Gerenciamento de contas: criar, banir, desconectar e trocar senha</p></div>
+        <div class="actions"><button class="btn teal" id="btnSync">↻ Sincronizar</button></div>
+      </header>
+      <p id="accMsg" class="msg" role="status"></p>
+
+      <form class="searchbar" id="searchForm">
+        <input id="qNick" placeholder="Buscar por personagem…" aria-label="Buscar por personagem" />
+        <input id="qUser" placeholder="Buscar por usuário…" aria-label="Buscar por usuário" />
+        <button class="btn" type="submit">Buscar</button>
+        <button class="btn" type="button" id="btnClear">Limpar filtros</button>
+      </form>
+
+      <form class="card create" id="createForm" autocomplete="off">
+        <h5>🆕 Criar nova conta</h5>
+        <div class="row">
+          <input id="cUser" placeholder="Nome de usuário…" aria-label="Nome de usuário" required />
+          <input id="cPass" type="password" placeholder="Senha (opcional)…" aria-label="Senha" autocomplete="new-password" />
+          <input id="cNick" placeholder="Personagem (opcional)…" aria-label="Nome do personagem" />
+          <select id="cAuth" aria-label="Tipo de conta"><option value="F">Jogador (F)</option><option value="G">GM (G)</option><option value="Z">Dono do servidor (Z)</option></select>
+          <button class="btn teal" type="submit">Criar conta</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <table class="grid">
+          <thead><tr><th>Usuário</th><th>Personagens</th><th>Tipo</th><th>Nível</th><th>Online</th><th>Ban</th><th>Ações</th></tr></thead>
+          <tbody id="accRows"><tr><td colspan="7" class="empty">Carregando…</td></tr></tbody>
+        </table>
+        <div class="pager">
+          <button class="btn" id="pgPrev">← Anterior</button>
+          <span id="pgInfo">Página 1 de 1</span>
+          <select id="pgSize" aria-label="Contas por página"><option>10</option><option selected>25</option><option>50</option></select>
+          <button class="btn" id="pgNext">Próxima →</button>
+        </div>
+      </div>
+
+      <form class="card" id="unbanForm">
+        <h5>🔓 Desbanir jogador</h5>
+        <p class="dim">Remove o ban pelo nome da conta ou do personagem.</p>
+        <input id="unbanName" placeholder="usuário ou personagem" aria-label="Usuário ou personagem para desbanir" />
+        <button class="btn ok" type="submit">Remover ban</button>
+      </form>
+    </section>
+    <!-- ================= SKILLS ================= -->
+    <section id="view-skills" class="view" hidden>
+      <header class="top">
+        <div><h1>Skills</h1><p>Modo de skills do servidor e as skills de cada classe</p></div>
+      </header>
+      <p id="skMsg" class="msg" role="status"></p>
+
+      <div class="card skmode">
+        <h3>Modo de skills</h3>
+        <label class="skopt"><input type="radio" name="skMode" value="auto" /> <b>Auto-skill</b>
+          <span class="dim">Sem pontos de skill. Ao chegar no nível pedido, a skill da classe abre sozinha no nível máximo.</span></label>
+        <label class="skopt"><input type="radio" name="skMode" value="manual" /> <b>Manual-skill</b>
+          <span class="dim">O jogador ganha pontos a cada nível e distribui na janela de Habilidades.</span></label>
+        <p class="dim skhint">Vale para todos os jogadores. O jogo aplica em até 2 segundos, sem reiniciar.</p>
+      </div>
+
+      <div class="sktabs" id="skTabs" role="tablist" aria-label="Classe"></div>
+      <div class="card"><div class="skgrid" id="skGrid"><p class="empty">Carregando…</p></div></div>
+      <div id="skTip" class="sktip" hidden></div>
+    </section>
+
+    <!-- ================= CHARACTERS (só leitura) ================= -->
+    <section id="view-characters" class="view" hidden>
+      <header class="top">
+        <div><h1>Characters</h1><p>Ficha completa do personagem: status, equipamentos, bolsa, skills e mais (somente visualização)</p></div>
+      </header>
+      <p id="chMsg" class="msg" role="status"></p>
+
+      <div id="chListBox">
+        <div class="searchbar ch"><input id="chQ" type="search" placeholder="Buscar por personagem ou conta…" autocomplete="off" /></div>
+        <div class="card">
+          <table class="grid"><thead><tr><th>Personagem</th><th>Classe</th><th>Nível</th><th>Conta</th><th>Online</th></tr></thead><tbody id="chRows"></tbody></table>
+          <div class="pager"><button class="btn" id="chPrev">← Anterior</button><span id="chInfo" class="dim"></span><button class="btn" id="chNext">Próxima →</button></div>
+        </div>
+      </div>
+
+      <div id="chSheet" hidden></div>
+    </section>
+
+  </main>
+
+  <!-- opções da conta (clique na linha) -->
+  <dialog id="dlgAcc">
+    <h4>Conta <span class="who"></span></h4>
+    <p class="dim" id="accInfo"></p>
+    <label>Tipo de conta <select id="accAuth"></select></label>
+    <div class="dactions"><button class="btn teal" type="button" id="accSaveAuth">Salvar tipo</button></div>
+    <div class="dactions accacts">
+      <button class="btn" type="button" id="accKick">Kick</button>
+      <button class="btn stop" type="button" id="accBan">Banir</button>
+      <button class="btn ok" type="button" id="accUnban">Desbanir</button>
+      <button class="btn" type="button" id="accPass">Senha</button>
+      <button class="btn" type="button" id="accClose">Fechar</button>
+    </div>
+  </dialog>
+  <!-- diálogos de ação (banir / trocar senha) -->
+  <dialog id="dlgBan">
+    <form method="dialog">
+      <h4>Banir <span class="who"></span></h4>
+      <label>Duração <select id="banDays"><option value="1">1 dia</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="0">Permanente</option></select></label>
+      <p class="dim">Se estiver online, a conta é desconectada na hora.</p>
+      <div class="dactions"><button class="btn" value="cancel">Cancelar</button><button class="btn stop" value="ok">Banir</button></div>
+    </form>
+  </dialog>
+  <!-- editar item -->
+  <dialog id="dlgItem" class="itdlg">
+    <form method="dialog" id="itForm" autocomplete="off">
+      <div class="ithead"><img id="ieIcon" alt="" /><div><h4 id="ieTitle">Item</h4><p class="dim small" id="ieSub"></p></div></div>
+      <div class="itgrid">
+        <fieldset><legend>Básico</legend>
+          <label>Nome <input id="ie_name" maxlength="64" required /></label>
+          <label class="wide">Descrição <textarea id="ie_desc" maxlength="400" rows="2"></textarea></label>
+          <label>Ícone (Data/Item) <input id="ie_icon" maxlength="64" placeholder="itm_xxx.dds" /></label>
+          <label>Visual de outro item <input id="ie_look" maxlength="64" placeholder="II_… (vazio = o próprio)" /></label>
+        </fieldset>
+        <fieldset><legend>Tipo e onde equipa</legend>
+          <label>Tipo 1 (IK1) <select id="ie_kind1"></select></label>
+          <label>Tipo 2 (IK2) <select id="ie_kind2"></select></label>
+          <label>Tipo 3 (IK3) <select id="ie_kind3"></select></label>
+          <label>Espaço (PARTS) <select id="ie_parts"></select></label>
+          <label>Esconde a peça <select id="ie_ignorePart"></select></label>
+          <label>Sexo <select id="ie_sex"></select></label>
+          <label>Classe <select id="ie_job"></select></label>
+          <label>Nível <input id="ie_level" type="number" min="0" max="999" /></label>
+        </fieldset>
+        <fieldset><legend>Valores</legend>
+          <label>Ataque/Defesa mín. <input id="ie_abilityMin" type="number" /></label>
+          <label>Ataque/Defesa máx. <input id="ie_abilityMax" type="number" /></label>
+          <label>Velocidade da arma <input id="ie_attackSpeed" type="number" step="0.001" /></label>
+          <label>Tipo de arma (WT) <select id="ie_weaponType"></select></label>
+          <label>Mãos <select id="ie_handed"></select></label>
+          <label>Raridade <select id="ie_grade"></select></label>
+          <label>Elemento <select id="ie_element"></select></label>
+          <label>Empilha até <input id="ie_packMax" type="number" min="1" max="9999" /></label>
+          <label>Preço (penya) <input id="ie_cost" type="number" min="0" /></label>
+          <label>Loja <select id="ie_shopAble"><option value="-1">Não aparece</option><option value="0">Aparece (0)</option><option value="1">Aparece (1)</option></select></label>
+        </fieldset>
+        <fieldset class="fx"><legend>Bônus (DST)</legend><div id="ie_fx"></div></fieldset>
+      </div>
+      <p class="dim small" id="ieNote">Campos em amarelo estão diferentes do original (Spec_Item). As mudanças valem no jogo depois de "Aplicar no jogo".</p>
+      <div class="dactions">
+        <button class="btn stop" type="button" id="ieDelete">Remover</button>
+        <button class="btn" type="button" id="ieRestore">Voltar ao original</button>
+        <span class="grow"></span>
+        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn teal" type="button" id="ieSave">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- novo item -->
+  <dialog id="dlgNewItem">
+    <form method="dialog" autocomplete="off">
+      <h4>Novo item</h4>
+      <label>Símbolo <input id="niSymbol" placeholder="II_ARM_M_L2_DRACONIC_SUIT" maxlength="62" /></label>
+      <label>Nome <input id="niName" placeholder="Draconic Suit" maxlength="64" /></label>
+      <label>Copiar de (opcional) <input id="niBase" placeholder="II_… de um item parecido (tipo, espaço, visual)" maxlength="62" /></label>
+      <p class="dim small">Copiar de outro item já traz tipo, espaço, bônus e o visual dele; depois é só ajustar.</p>
+      <div class="dactions"><button class="btn" value="cancel">Cancelar</button><button class="btn teal" value="ok">Criar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgRestore">
+    <form method="dialog">
+      <h4>Restaurar <span class="who"></span></h4>
+      <p>O banco atual é substituído por este backup. Antes, um backup automático do estado atual é feito.</p>
+      <p class="dim">Para confirmar, digite o nome do arquivo:</p>
+      <input id="restoreConfirm" aria-label="Nome do backup para confirmar" autocomplete="off" />
+      <div class="dactions"><button class="btn" value="cancel">Cancelar</button><button class="btn stop" value="ok">Restaurar</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgPass">
+    <form method="dialog">
+      <h4>Nova senha para <span class="who"></span></h4>
+      <input id="newPass" type="password" minlength="4" placeholder="pelo menos 4 caracteres" aria-label="Nova senha" autocomplete="new-password" />
+      <div class="dactions"><button class="btn" value="cancel">Cancelar</button><button class="btn teal" value="ok">Salvar</button></div>
+    </form>
+  </dialog>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,231 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon GBA Style</title>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlyFF Web</title>
   <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; background: #101827; font-family: Arial, sans-serif; }
-    body { display: flex; justify-content: center; align-items: center; padding: 16px; }
-    .game-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .title { color: white; font-weight: bold; }
-    canvas { width: min(94vw, 960px); height: auto; border: 4px solid #1f2937; background: #5ec96f; image-rendering: pixelated; }
-    .controls { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 8px; user-select: none; }
-    button { border: 2px solid #374151; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
-    .btn { background: #4b5563; color: white; font-size: 24px; }
-    #up { grid-column: 2; grid-row: 1; }
-    #left { grid-column: 1; grid-row: 2; }
-    #right { grid-column: 3; grid-row: 2; }
-    #down { grid-column: 2; grid-row: 3; }
-    .actions { display: flex; gap: 12px; }
-    .action-btn { width: 72px; height: 42px; background: #16a34a; color: white; font-weight: bold; }
+    :root { color-scheme: dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14161a; color: #d8dde6; font: 15px/1.5 system-ui, sans-serif; }
+    main { padding: 16px; max-width: 420px; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    a { display: block; margin: 8px 0; padding: 12px 14px; border: 1px solid #2d323b; border-radius: 6px; color: #fff; text-decoration: none; background: #1d2026; }
+    a:hover { border-color: #4da3ff; }
+    small { color: #8a93a3; display: block; }
   </style>
 </head>
 <body>
-  <div class="game-wrap">
-    <div class="title">Pokémon GBA Style Demo</div>
-    <canvas id="game" width="480" height="320"></canvas>
-    <div class="controls">
-      <button class="btn" id="up">⬆</button>
-      <button class="btn" id="left">⬅</button>
-      <button class="btn" id="right">➡</button>
-      <button class="btn" id="down">⬇</button>
-    </div>
-    <div class="actions">
-      <button class="action-btn" id="aBtn">A</button>
-      <button class="action-btn" id="bBtn">B</button>
-    </div>
-  </div>
-
-  <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-
-    const tile = 32;
-    const mapColumns = 15;
-    const mapRows = 10;
-
-    const mapImage = new Image();
-    mapImage.src = 'src/images/IMG_5945.webp';
-    let mapReady = false;
-    mapImage.onload = () => { mapReady = true; draw(); };
-
-    const playerImage = new Image();
-    playerImage.src = 'src/images/IMG_5946.png';
-    let playerReady = false;
-    const playerFrames = {};
-
-    // Generate directional versions from the supplied player image.
-    // Down is the original; right is the original orientation; left is mirrored;
-    // up is vertically flipped as an approximation until a true sprite sheet is added.
-    function makePlayerFrame(transform) {
-      const frame = document.createElement('canvas');
-      frame.width = tile;
-      frame.height = tile;
-      const frameCtx = frame.getContext('2d');
-      frameCtx.imageSmoothingEnabled = false;
-      frameCtx.save();
-      transform(frameCtx);
-      frameCtx.drawImage(playerImage, 0, 0, tile, tile);
-      frameCtx.restore();
-      return frame;
-    }
-
-    playerImage.onload = () => {
-      playerFrames.down = makePlayerFrame(() => {});
-      playerFrames.right = makePlayerFrame(() => {});
-      playerFrames.left = makePlayerFrame((frameCtx) => {
-        frameCtx.translate(tile, 0);
-        frameCtx.scale(-1, 1);
-      });
-      playerFrames.up = makePlayerFrame((frameCtx) => {
-        frameCtx.translate(0, tile);
-        frameCtx.scale(1, -1);
-      });
-      playerReady = true;
-      draw();
-    };
-
-    // 1 = blocked, 0 = walkable.
-    const collisionMap = [
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,1,1,1,0,0,1,1,1,1,0,1],
-      [1,0,0,0,1,1,1,0,0,1,1,1,1,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-      [1,0,0,0,0,0,0,0,1,1,1,1,0,0,1],
-      [1,0,0,1,1,1,1,0,1,1,1,1,0,0,1],
-      [1,0,0,1,1,1,1,0,1,1,1,1,0,0,1],
-      [1,0,0,0,0,0,0,0,1,1,1,1,0,0,1],
-      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-    ];
-
-    const player = { x: 11, y: 8, facing: 'down', color: '#2563eb' };
-    let message = 'Use the arrows or keyboard to explore.';
-    let messageTimer = 0;
-    let lastMoveTime = 0;
-    const moveDelay = 120;
-
-    function drawFallbackMap() {
-      ctx.fillStyle = '#5ec96f';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      for (let y = 0; y < canvas.height; y += tile) {
-        for (let x = 0; x < canvas.width; x += tile) {
-          ctx.fillStyle = (x / tile + y / tile) % 2 ? '#61c96d' : '#58bd67';
-          ctx.fillRect(x, y, tile, tile);
-        }
-      }
-    }
-
-    function drawMap() {
-      if (!mapReady) { drawFallbackMap(); return; }
-      const scale = Math.max(canvas.width / mapImage.width, canvas.height / mapImage.height);
-      const width = mapImage.width * scale;
-      const height = mapImage.height * scale;
-      ctx.drawImage(mapImage, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-    }
-
-    function drawPlayer() {
-      const x = player.x * tile;
-      const y = player.y * tile;
-      ctx.fillStyle = 'rgba(0,0,0,.35)';
-      ctx.fillRect(x + 4, y + 26, 24, 5);
-
-      if (playerReady) {
-        ctx.drawImage(playerFrames[player.facing], x, y, tile, tile);
-      } else {
-        ctx.fillStyle = player.color;
-        ctx.fillRect(x + 4, y + 4, 24, 24);
-      }
-    }
-
-    function drawMessage() {
-      ctx.fillStyle = 'rgba(15,23,42,.86)';
-      ctx.fillRect(12, 270, 456, 38);
-      ctx.strokeStyle = '#f8fafc';
-      ctx.strokeRect(12, 270, 456, 38);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '12px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(message, canvas.width / 2, 294);
-    }
-
-    function draw() {
-      drawMap();
-      drawPlayer();
-      drawMessage();
-    }
-
-    function isWalkable(x, y) {
-      return y >= 0 && y < mapRows && x >= 0 && x < mapColumns && collisionMap[y][x] === 0;
-    }
-
-    function move(dx, dy, facing) {
-      const now = performance.now();
-      if (now - lastMoveTime < moveDelay) return;
-      lastMoveTime = now;
-      player.facing = facing;
-
-      const nextX = player.x + dx;
-      const nextY = player.y + dy;
-      if (!isWalkable(nextX, nextY)) {
-        message = 'You cannot walk there.';
-      } else {
-        player.x = nextX;
-        player.y = nextY;
-        message = `Map position: ${player.x}, ${player.y}`;
-      }
-      messageTimer = 90;
-      draw();
-    }
-
-    function bindDirection(id, dx, dy, facing) {
-      document.getElementById(id).addEventListener('click', (event) => {
-        event.preventDefault();
-        move(dx, dy, facing);
-      });
-    }
-
-    bindDirection('up', 0, -1, 'up');
-    bindDirection('down', 0, 1, 'down');
-    bindDirection('left', -1, 0, 'left');
-    bindDirection('right', 1, 0, 'right');
-
-    document.getElementById('aBtn').addEventListener('click', () => {
-      message = 'A button pressed.';
-      messageTimer = 90;
-    });
-    document.getElementById('bBtn').addEventListener('click', () => {
-      message = 'B button pressed.';
-      messageTimer = 90;
-    });
-
-    const directionByKey = {
-      ArrowUp: [0, -1, 'up'],
-      ArrowDown: [0, 1, 'down'],
-      ArrowLeft: [-1, 0, 'left'],
-      ArrowRight: [1, 0, 'right']
-    };
-
-    window.addEventListener('keydown', (event) => {
-      const direction = directionByKey[event.key];
-      if (direction) {
-        event.preventDefault();
-        if (!event.repeat) move(...direction);
-      }
-      if (event.key.toLowerCase() === 'a') document.getElementById('aBtn').click();
-      if (event.key.toLowerCase() === 'b') document.getElementById('bBtn').click();
-    });
-
-    function loop() {
-      if (messageTimer > 0) messageTimer--;
-      requestAnimationFrame(loop);
-    }
-
-    draw();
-    loop();
-  </script>
+  <main>
+    <h1>FlyFF Web</h1>
+    <a href="/game/">Jogar<small>Cliente do jogo</small></a>
+    <a href="/editor/">Editor de mapa<small>Editar e exportar o mundo</small></a>
+  </main>
 </body>
 </html>
