@@ -25,7 +25,7 @@ export interface Opts {
 }
 
 export const DEFAULT_OPTS: Opts = {
-  field: 0, objRange: 0, objDetail: 0, shadow: 0, farBlur: 1, itemFx: 0.85, bgFx: 0.9, gamma: 0.5, brightness: 0.5, shade: 0.5,
+  field: 0, objRange: 0, objDetail: 0, shadow: 0, farBlur: 0, itemFx: 0.85, bgFx: 0.9, gamma: 0.5, brightness: 0.5, shade: 0.5,
   lowRender: false, expandCam: false, npcNames: true, damage: true, myName: true, otherNames: true, weather: true,
   windowMode: true, viewMask: true, camFix: true, reduceAA: true, aniso: true,
   quality: 'high', fps: 60, resScale: 1, winOpacity: 1, showFps: true, volume: 0.5, mute: false,
