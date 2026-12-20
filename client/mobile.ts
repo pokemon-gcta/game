@@ -1,4 +1,5 @@
 import type { WorldView } from '../shared/world';
+import { TOUCH } from 'three';
 import './mobile.css';
 
 /**
@@ -33,6 +34,11 @@ export interface MobileActions {
 export function setupMobile(view: WorldView, actions: MobileActions): { setGold(n: number): void } | null {
   if (!isMobile()) return null;
   document.body.classList.add('mobile');
+  view.controls.enableRotate = true;
+  view.controls.enableZoom = true;
+  view.controls.rotateSpeed = 1.5;
+  view.controls.touches.ONE = TOUCH.ROTATE;
+  view.controls.touches.TWO = TOUCH.DOLLY_PAN;
   const root = el('div', 'mb');
 
   // ---- joystick invisível: o canto de baixo à esquerda é a área de andar; o círculo só aparece enquanto o dedo está nela ----
